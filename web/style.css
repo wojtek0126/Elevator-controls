@@ -190,6 +190,7 @@ h1 {
 }
 
 .panel button.stop {
+  grid-column: 1 / -1;
   background: #d22;
   color: #fff;
   border-color: #900;

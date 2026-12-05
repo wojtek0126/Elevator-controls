@@ -28,6 +28,7 @@ describe("Mock elevator", () => {
     cy.get('[data-cy="car"]').should("have.css", "bottom", carBottomFor("1"));
     cy.get('[data-cy="door-status"]').should("have.text", "closed");
     cy.get('[data-cy="emergency-banner"]').should("not.be.visible");
+    cy.get('[data-cy="emergency-reset"]').should("not.exist");
   });
 
   it("has no up button on the top floor and no down button in the basement", () => {
@@ -96,7 +97,7 @@ describe("Mock elevator", () => {
     cy.get('[data-cy="car"]').should("not.have.class", "door-open");
   });
 
-  it("halts the car on emergency stop and resumes after reset", () => {
+  it("halts the car on emergency stop until reset through the API", () => {
     cy.get('[data-cy="car-button-10"]').click();
     cy.get('[data-cy="display-floor"]').should("not.have.text", "1");
     cy.get('[data-cy="emergency-stop"]').click();
@@ -117,7 +118,7 @@ describe("Mock elevator", () => {
     cy.get('[data-cy="car-button-B"]').click();
     cy.get('[data-cy="car-button-B"]').should("not.have.class", "lit");
 
-    cy.get('[data-cy="emergency-reset"]').click();
+    cy.request("POST", "/api/emergency-reset");
     cy.get('[data-cy="emergency-banner"]').should("not.be.visible");
     cy.get('[data-cy="car-button-B"]').click();
     waitForDoorOpenAt("B");

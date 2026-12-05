@@ -28,7 +28,6 @@
         "/api/door/open": () => elevator.openDoor(),
         "/api/door/close": () => elevator.closeDoor(),
         "/api/emergency-stop": () => elevator.emergencyStop(),
-        "/api/emergency-reset": () => elevator.resetEmergency(),
       };
       const accepted = actions[path]();
       render({ ...elevator.state(), tick_seconds: tickSeconds });
@@ -175,10 +174,6 @@
   document
     .getElementById("btn-stop")
     .addEventListener("click", () => post("/api/emergency-stop"));
-  document
-    .getElementById("btn-reset")
-    .addEventListener("click", () => post("/api/emergency-reset"));
-
   if (elevator) {
     render({ ...elevator.state(), tick_seconds: tickSeconds });
     setInterval(() => {

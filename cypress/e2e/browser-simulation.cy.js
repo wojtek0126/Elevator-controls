@@ -5,6 +5,7 @@ describe("Browser simulation", () => {
   });
 
   it("runs controls without the Python API and starts fresh on reload", () => {
+    cy.get('[data-cy="emergency-reset"]').should("not.exist");
     cy.intercept("/api/**", () => {
       throw new Error("Browser simulation must not call the Python API");
     });

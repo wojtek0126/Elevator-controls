@@ -13,7 +13,7 @@ runs independently in each browser tab; refreshing resets its state.
 * Every floor has landing (hall) buttons ▲ and ▼ (no ▲ on floor 10 and no
   ▼ in the basement).
 * The car panel has destination buttons for every floor, door open ◀|▶,
-  door close ▶|◀, an emergency **STOP** and a **Reset** button.
+  door close ▶|◀ and an emergency **STOP** button.
 
 ## Control principles
 
@@ -29,8 +29,9 @@ collective* (SCAN, "elevator algorithm") strategy:
 4. The car never moves with open doors. Doors dwell open for a fixed time;
    the door-open button (or pressing the current floor) extends it and the
    door-close button closes them immediately.
-5. Emergency stop halts the car, cancels all calls and ignores new ones
-   until reset.
+5. Emergency stop halts the car, cancels all calls and ignores new ones.
+   Refresh the page to restart the browser simulation. In Python backend
+   mode, use the `/api/emergency-reset` endpoint to resume.
 
 The simulation is discrete: each tick the car travels one floor, opens its
 doors, counts down the dwell time, or closes the doors.
