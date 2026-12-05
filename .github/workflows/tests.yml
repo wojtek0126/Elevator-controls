@@ -29,10 +29,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Start and wait for elevator server
+        run: |
+          npm run start:e2e > /tmp/elevator-server.log 2>&1 &
+          server_pid=$!
+          for attempt in {1..60}; do
+            if curl --silent --fail http://127.0.0.1:8000/api/state > /dev/null; then
+              exit 0
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          cat /tmp/elevator-server.log
+          echo "Elevator server did not become ready"
+          exit 1
       - uses: cypress-io/github-action@v6
-        with:
-          start: npm run start:e2e
-          wait-on: "http://127.0.0.1:8000/api/state"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
