@@ -74,7 +74,7 @@
     }
 
     openDoor() {
-      if (this.emergency || this.moving) return false;
+      if (this.moving) return false;
       this.openDoorInternal();
       return true;
     }

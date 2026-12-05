@@ -43,10 +43,17 @@ test("emergency stop cancels calls and blocks movement until reset", () => {
   elevator.emergencyStop();
   const stopped = elevator.state();
   assert.deepEqual(stopped.car_calls, []);
+  assert.equal(stopped.door, "closed");
   assert.equal(elevator.carCall(3), false);
   elevator.tick();
   assert.deepEqual(elevator.state(), stopped);
+  assert.equal(elevator.hallCall(3, "up"), false);
+  assert.equal(elevator.openDoor(), true);
+  assert.equal(elevator.closeDoor(), false);
+  for (let i = 0; i < 5; i++) elevator.tick();
+  assert.equal(elevator.state().door, "open");
   elevator.resetEmergency();
+  assert.equal(elevator.closeDoor(), true);
   elevator.carCall(3);
   tickUntil(elevator, (s) => s.current_floor === 3 && s.door === "open");
 });

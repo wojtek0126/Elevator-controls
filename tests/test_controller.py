@@ -357,14 +357,26 @@ def test_emergency_stop_halts_and_clears_calls():
     assert elevator.current_floor == floor
 
 
-def test_emergency_rejects_new_calls_and_door_buttons():
+def test_emergency_allows_opening_door_but_rejects_other_controls():
     elevator = make()
+    elevator.car_call(5)
+    elevator.tick()
     elevator.emergency_stop()
+    assert elevator.door == DoorState.CLOSED
+    for _ in range(5):
+        elevator.tick()
+    assert elevator.door == DoorState.CLOSED
     assert not elevator.car_call(5)
     assert not elevator.hall_call(5, Direction.UP)
-    assert not elevator.open_door()
+    assert elevator.open_door()
+    assert elevator.door == DoorState.OPEN
     assert not elevator.close_door()
     assert not elevator.has_requests()
+    for _ in range(5):
+        elevator.tick()
+    assert elevator.door == DoorState.OPEN
+    elevator.reset_emergency()
+    assert elevator.close_door()
 
 
 def test_emergency_reset_resumes_operation():

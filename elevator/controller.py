@@ -176,7 +176,7 @@ class Elevator:
 
     def open_door(self) -> bool:
         """Door-open button. Only works while the car is stopped."""
-        if self.emergency or self.moving:
+        if self.moving:
             return False
         self._open_door()
         return True

@@ -118,6 +118,10 @@ describe("Mock elevator", () => {
     // Calls are ignored during the emergency.
     cy.get('[data-cy="car-button-B"]').click();
     cy.get('[data-cy="car-button-B"]').should("not.have.class", "lit");
+    cy.get('[data-cy="door-open"]').click();
+    cy.get('[data-cy="door-status"]').should("have.text", "open");
+    cy.get('[data-cy="door-close"]').click();
+    cy.get('[data-cy="door-status"]').should("have.text", "open");
 
     cy.get('[data-cy="emergency-stop"]').click().should("have.text", "STOP");
     cy.get('[data-cy="emergency-banner"]').should("not.be.visible");

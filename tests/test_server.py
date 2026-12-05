@@ -138,8 +138,17 @@ def test_emergency_stop_and_reset(server):
     status, data = post(base, "/api/emergency-stop")
     assert data["state"]["emergency"] is True
     assert data["state"]["car_calls"] == []
+    assert data["state"]["door"] == "closed"
+    status, data = post(base, "/api/tick")
+    assert data["state"]["door"] == "closed"
     status, data = post(base, "/api/car-call", {"floor": 5})
     assert data["accepted"] is False
+    status, data = post(base, "/api/door/open")
+    assert data["accepted"] is True
+    assert data["state"]["door"] == "open"
+    status, data = post(base, "/api/door/close")
+    assert data["accepted"] is False
+    assert data["state"]["door"] == "open"
     status, data = post(base, "/api/emergency-reset")
     assert data["state"]["emergency"] is False
 
