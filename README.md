@@ -30,7 +30,7 @@ collective* (SCAN, "elevator algorithm") strategy:
    the door-open button (or pressing the current floor) extends it and the
    door-close button closes them immediately.
 5. Emergency stop halts the car, cancels all calls and ignores new ones.
-   The button changes to **RESUME**; press it to accept new calls again.
+   The button changes to **RELEASE STOP**; press it to accept new calls again.
    Cancelled calls must be entered again.
 
 The simulation is discrete: each tick the car travels one floor, opens its

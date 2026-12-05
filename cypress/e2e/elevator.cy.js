@@ -101,7 +101,7 @@ describe("Mock elevator", () => {
     cy.get('[data-cy="car-button-10"]').click();
     cy.get('[data-cy="display-floor"]').should("not.have.text", "1");
     cy.get('[data-cy="emergency-stop"]').should("have.text", "STOP").click()
-      .should("have.text", "RESUME");
+      .should("have.text", "RELEASE STOP");
     cy.get('[data-cy="emergency-banner"]').should("be.visible");
     cy.get('[data-cy="car-button-10"]').should("not.have.class", "lit");
 

@@ -14,7 +14,7 @@ describe("Browser simulation", () => {
     cy.get('[data-cy="display-floor"]').should("have.text", "3");
     cy.get('[data-cy="door-status"]').should("have.text", "open");
     cy.get('[data-cy="emergency-stop"]').should("have.text", "STOP").click()
-      .should("have.text", "RESUME");
+      .should("have.text", "RELEASE STOP");
     cy.get('[data-cy="emergency-banner"]').should("be.visible");
     cy.get('[data-cy="car-button-5"]').click().should("not.have.class", "lit");
     cy.get('[data-cy="emergency-stop"]').click().should("have.text", "STOP");

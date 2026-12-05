@@ -144,7 +144,7 @@
     doorStatusEl.textContent = state.door;
     emergencyBannerEl.hidden = !state.emergency;
     emergency = state.emergency;
-    emergencyButtonEl.textContent = emergency ? "RESUME" : "STOP";
+    emergencyButtonEl.textContent = emergency ? "RELEASE STOP" : "STOP";
     emergencyButtonEl.disabled = emergencyActionPending;
 
     carButtonsEl.querySelectorAll("button").forEach((button) => {
