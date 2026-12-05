@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Elevator = require("../web/controller.js");
+const { ElevatorGroup } = require("../web/controller.js");
 
 function tickUntil(elevator, predicate) {
   for (let i = 0; i < 100; i++) {
@@ -63,4 +64,29 @@ test("rejects invalid floors and impossible hall calls", () => {
   assert.throws(() => elevator.carCall(true), RangeError);
   assert.throws(() => elevator.hallCall(10, "up"), RangeError);
   assert.throws(() => elevator.hallCall(0, "down"), RangeError);
+});
+
+test("dispatches landing calls to an available car and reassigns stopped cars", () => {
+  const group = new ElevatorGroup();
+  group.cars[0].carCall(10);
+  group.hallCall(3, "up");
+  assert.equal(group.cars[1].hallCalls.up.has(3), true);
+  group.emergencyStop(1);
+  assert.equal(group.cars[0].hallCalls.up.has(3), true);
+  for (let i = 0; i < 10 && group.pending.up.has(3); i++) group.tick();
+  assert.equal(group.pending.up.has(3), false);
+  assert.equal(group.cars[1].emergency, true);
+});
+
+test("keeps hall calls pending when both cars are stopped", () => {
+  const group = new ElevatorGroup();
+  group.emergencyStop(0);
+  group.emergencyStop(1);
+  group.hallCall(4, "down");
+  group.tick();
+  assert.deepEqual(group.state().hall_calls.down, [4]);
+  group.resetEmergency(1);
+  assert.equal(group.cars[1].hallCalls.down.has(4), true);
+  for (let i = 0; i < 10 && group.pending.down.has(4); i++) group.tick();
+  assert.deepEqual(group.state().hall_calls.down, []);
 });

@@ -174,6 +174,100 @@
     }
   }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = Elevator;
-  else root.Elevator = Elevator;
+  class ElevatorGroup {
+    constructor(doorOpenTicks = 3) {
+      this.cars = [new Elevator(doorOpenTicks), new Elevator(doorOpenTicks)];
+      this.pending = { up: new Set(), down: new Set() };
+      this.assignments = new Map();
+    }
+
+    key(floor, direction) {
+      return `${direction}:${floor}`;
+    }
+
+    dispatch() {
+      for (const direction of ["up", "down"]) {
+        for (const floor of this.pending[direction]) {
+          const key = this.key(floor, direction);
+          if (this.assignments.has(key)) continue;
+          const candidates = this.cars
+            .map((car, index) => {
+              const distance = Math.abs(car.currentFloor - floor);
+              const onWay = car.direction === "idle" ||
+                (car.direction === direction &&
+                 (direction === "up" ? floor >= car.currentFloor : floor <= car.currentFloor));
+              return { car, index, score: distance + (onWay ? 0 : 22) + car.requests().size * 2 };
+            })
+            .filter(({ car }) => !car.emergency)
+            .sort((a, b) => a.score - b.score || a.index - b.index);
+          if (!candidates.length) continue;
+          const { car, index } = candidates[0];
+          car.hallCall(floor, direction);
+          if (car.hallCalls[direction].has(floor)) {
+            this.assignments.set(key, index);
+          } else {
+            this.pending[direction].delete(floor);
+          }
+        }
+      }
+    }
+
+    hallCall(floor, direction) {
+      this.cars[0].validateFloor(floor);
+      if (!["up", "down"].includes(direction) ||
+          (direction === "up" && floor === 10) ||
+          (direction === "down" && floor === 0)) {
+        throw new RangeError("Invalid hall call");
+      }
+      this.pending[direction].add(floor);
+      this.dispatch();
+      return true;
+    }
+
+    emergencyStop(index) {
+      const car = this.cars[index];
+      car.emergencyStop();
+      for (const [key, owner] of this.assignments) {
+        if (owner === index) this.assignments.delete(key);
+      }
+      this.dispatch();
+    }
+
+    resetEmergency(index) {
+      this.cars[index].resetEmergency();
+      this.dispatch();
+    }
+
+    tick() {
+      this.cars.forEach((car) => car.tick());
+      for (const [key, index] of this.assignments) {
+        const [direction, number] = key.split(":");
+        const floor = Number(number);
+        if (!this.cars[index].hallCalls[direction].has(floor)) {
+          this.pending[direction].delete(floor);
+          this.assignments.delete(key);
+        }
+      }
+      this.dispatch();
+    }
+
+    state() {
+      return {
+        elevators: this.cars.map((car) => car.state()),
+        hall_calls: {
+          up: [...this.pending.up].sort((a, b) => a - b),
+          down: [...this.pending.down].sort((a, b) => a - b),
+        },
+        floors: this.cars[0].state().floors,
+      };
+    }
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = Elevator;
+    module.exports.ElevatorGroup = ElevatorGroup;
+  } else {
+    root.Elevator = Elevator;
+    root.ElevatorGroup = ElevatorGroup;
+  }
 })(globalThis);

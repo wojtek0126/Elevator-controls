@@ -24,6 +24,7 @@ h1 {
   display: flex;
   gap: 3rem;
   align-items: flex-start;
+  flex-wrap: wrap;
 }
 
 /* Building / shaft ------------------------------------------------------ */
@@ -79,6 +80,7 @@ h1 {
   position: relative;
   width: var(--shaft-width);
   background: #3a3a3a;
+  border-left: 1px solid #777;
 }
 
 .car {
@@ -138,6 +140,11 @@ h1 {
   padding: 1rem;
   border-radius: 8px;
   width: 220px;
+}
+
+.panel h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
 }
 
 .display {

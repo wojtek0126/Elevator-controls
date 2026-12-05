@@ -162,6 +162,18 @@ def test_reset(server):
     assert data["state"]["car_calls"] == []
 
 
+def test_second_car_and_hall_call_reassignment(server):
+    base, _ = server
+    _, data = post(base, "/api/car-call", {"floor": 10, "car": 0})
+    assert data["state"]["elevators"][1]["car_calls"] == []
+    _, data = post(base, "/api/hall-call", {"floor": 3, "direction": "up"})
+    assert data["state"]["elevators"][1]["hall_calls"]["up"] == [3]
+    _, data = post(base, "/api/emergency-stop", {"car": 1})
+    assert data["state"]["elevators"][0]["hall_calls"]["up"] == [3]
+    assert data["state"]["elevators"][1]["emergency"] is True
+    assert post(base, "/api/car-call", {"floor": 2, "car": 2})[0] == 400
+
+
 def test_service_background_loop_moves_car():
     service = ElevatorService(tick_seconds=0.01, door_open_ticks=1)
     service.start()

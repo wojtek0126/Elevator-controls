@@ -19,7 +19,8 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .controller import DEFAULT_DOOR_OPEN_TICKS, Elevator
+from .controller import DEFAULT_DOOR_OPEN_TICKS
+from .group import ElevatorGroup
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 4096
@@ -35,7 +36,7 @@ class ElevatorService:
     ) -> None:
         self.tick_seconds = tick_seconds
         self.door_open_ticks = door_open_ticks
-        self.elevator = Elevator(door_open_ticks=door_open_ticks)
+        self.group = ElevatorGroup(door_open_ticks)
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -61,21 +62,28 @@ class ElevatorService:
     # -- operations ----------------------------------------------------- #
     def state(self) -> dict:
         with self._lock:
-            data = self.elevator.state()
+            data = self.group.state()
         data["tick_seconds"] = self.tick_seconds
         return data
 
     def tick(self) -> None:
         with self._lock:
-            self.elevator.tick()
+            self.group.tick()
 
     def reset(self) -> None:
         with self._lock:
-            self.elevator = Elevator(door_open_ticks=self.door_open_ticks)
+            self.group = ElevatorGroup(self.door_open_ticks)
 
-    def call(self, method: str, *args) -> bool:
+    def call(self, method: str, *args, car: int = 0) -> bool:
         with self._lock:
-            result = getattr(self.elevator, method)(*args)
+            if type(car) is not int or car not in (0, 1):
+                raise ValueError("car must be 0 or 1")
+            if method == "hall_call":
+                result = self.group.hall_call(*args)
+            elif method in ("emergency_stop", "reset_emergency"):
+                result = getattr(self.group, method)(car)
+            else:
+                result = getattr(self.group.cars[car], method)(*args)
         return True if result is None else bool(result)
 
 
@@ -135,20 +143,21 @@ class ElevatorRequestHandler(SimpleHTTPRequestHandler):
         service = self.service
         try:
             body = self._read_json()
+            car = body.get("car", 0)
             if path == "/api/car-call":
-                accepted = service.call("car_call", body.get("floor"))
+                accepted = service.call("car_call", body.get("floor"), car=car)
             elif path == "/api/hall-call":
                 accepted = service.call(
                     "hall_call", body.get("floor"), body.get("direction")
                 )
             elif path == "/api/door/open":
-                accepted = service.call("open_door")
+                accepted = service.call("open_door", car=car)
             elif path == "/api/door/close":
-                accepted = service.call("close_door")
+                accepted = service.call("close_door", car=car)
             elif path == "/api/emergency-stop":
-                accepted = service.call("emergency_stop")
+                accepted = service.call("emergency_stop", car=car)
             elif path == "/api/emergency-reset":
-                accepted = service.call("reset_emergency")
+                accepted = service.call("reset_emergency", car=car)
             elif path == "/api/tick":
                 service.tick()
                 accepted = True

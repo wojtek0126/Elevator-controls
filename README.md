@@ -1,7 +1,7 @@
 # Elevator-controls
 Elevator controls with engine in Python
 
-Mock elevator with a browser-based simulation and a Python control engine.
+Two mock elevators with a browser-based simulation and a Python control engine.
 Pressing buttons on the control panel moves the car in the shaft.
 The [GitHub Pages demo](https://wojtek0126.github.io/Elevator-controls/)
 runs independently in each browser tab; refreshing resets its state.
@@ -9,16 +9,22 @@ runs independently in each browser tab; refreshing resets its state.
 ## Building
 
 * One basement level **B** and ten floors **1 – 10** (11 stops in total).
-* The car starts parked at floor **1** (lobby) with doors closed.
+* Both cars start parked at floor **1** (lobby) with doors closed.
 * Every floor has landing (hall) buttons ▲ and ▼ (no ▲ on floor 10 and no
   ▼ in the basement).
-* The car panel has destination buttons for every floor, door open ◀|▶,
+* Each car panel has destination buttons for every floor, door open ◀|▶,
   door close ▶|◀ and an emergency **STOP** button.
 
 ## Control principles
 
 Both controllers (`elevator/controller.py` and `web/controller.js`) use the standard *directional
 collective* (SCAN, "elevator algorithm") strategy:
+
+Hall buttons are shared. The dispatcher prefers nearby cars travelling towards
+the call in its requested direction, accounting for existing requests. A call
+assigned to a stopped car is reassigned; if both cars are stopped it remains
+pending until one is released. Each car's destination and door controls and
+emergency stop operate independently.
 
 1. The car keeps travelling in its current direction while there are calls
    ahead of it, then reverses.
@@ -71,6 +77,9 @@ GitHub Pages deploys a copy of `web` with content-versioned asset URLs using
 | POST   | `/api/reset`           | restore the initial state         |
 
 Floors are numbered `0` (basement, label `B`) to `10`.
+Car-specific POST requests accept `"car": 0` (A, the default) or `"car": 1`
+(B). The state contains an `elevators` array and shared `hall_calls`; the
+original top-level car fields continue to describe elevator A.
 
 ## Tests
 
