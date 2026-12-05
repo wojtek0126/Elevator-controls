@@ -1,0 +1,167 @@
+(function () {
+  "use strict";
+
+  const POLL_MS = 150;
+  const ARROWS = { up: "\u25B2", down: "\u25BC", idle: "" };
+
+  const floorsEl = document.getElementById("floors");
+  const shaftEl = document.getElementById("shaft");
+  const carEl = document.getElementById("car");
+  const carLabelEl = document.getElementById("car-label");
+  const carButtonsEl = document.getElementById("car-buttons");
+  const displayFloorEl = document.getElementById("display-floor");
+  const displayDirectionEl = document.getElementById("display-direction");
+  const doorStatusEl = document.getElementById("door-status");
+  const emergencyBannerEl = document.getElementById("emergency-banner");
+
+  let built = false;
+  let minFloor = 0;
+
+  async function post(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const data = await response.json();
+    if (data.state) {
+      render(data.state);
+    }
+    return data;
+  }
+
+  function hallButton(floor, direction, show) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hall-button";
+    if (!show) {
+      button.classList.add("placeholder");
+      button.disabled = true;
+      return button;
+    }
+    button.textContent = ARROWS[direction];
+    button.title = `Call ${direction}`;
+    button.dataset.cy = `hall-${direction}-${floor.label}`;
+    button.addEventListener("click", () =>
+      post("/api/hall-call", { floor: floor.number, direction })
+    );
+    return button;
+  }
+
+  function build(state) {
+    const floors = state.floors;
+    const first = floors[0].number;
+    const last = floors[floors.length - 1].number;
+    minFloor = first;
+
+    floors.forEach((floor) => {
+      const row = document.createElement("div");
+      row.className = "floor";
+      if (floor.label === "B") {
+        row.classList.add("basement");
+      }
+      row.dataset.cy = `floor-${floor.label}`;
+
+      const label = document.createElement("span");
+      label.className = "floor-label";
+      label.textContent = floor.label;
+      row.appendChild(label);
+
+      const buttons = document.createElement("div");
+      buttons.className = "hall-buttons";
+      buttons.appendChild(hallButton(floor, "up", floor.number !== last));
+      buttons.appendChild(hallButton(floor, "down", floor.number !== first));
+      row.appendChild(buttons);
+      floorsEl.appendChild(row);
+    });
+
+    // Car panel buttons: highest floor first, basement last.
+    [...floors].reverse().forEach((floor) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = floor.label;
+      button.dataset.cy = `car-button-${floor.label}`;
+      button.dataset.floor = floor.number;
+      button.addEventListener("click", () =>
+        post("/api/car-call", { floor: floor.number })
+      );
+      carButtonsEl.appendChild(button);
+    });
+
+    shaftEl.style.height = `${floors.length * floorHeight()}px`;
+    document.documentElement.style.setProperty(
+      "--travel-time",
+      `${state.tick_seconds || 1}s`
+    );
+    built = true;
+  }
+
+  function floorHeight() {
+    return parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--floor-height"
+      )
+    );
+  }
+
+  function render(state) {
+    if (!built) {
+      build(state);
+    }
+    const offset = (state.current_floor - minFloor) * floorHeight();
+    carEl.style.bottom = `${offset}px`;
+    carEl.dataset.floor = state.current_label;
+    carEl.classList.toggle("door-open", state.door === "open");
+    carLabelEl.textContent = state.current_label;
+
+    displayFloorEl.textContent = state.current_label;
+    displayDirectionEl.textContent = ARROWS[state.direction] || "";
+    displayDirectionEl.dataset.direction = state.direction;
+    doorStatusEl.textContent = state.door;
+    emergencyBannerEl.hidden = !state.emergency;
+
+    carButtonsEl.querySelectorAll("button").forEach((button) => {
+      const floor = Number(button.dataset.floor);
+      button.classList.toggle("lit", state.car_calls.includes(floor));
+    });
+    state.floors.forEach((floor) => {
+      ["up", "down"].forEach((direction) => {
+        const button = floorsEl.querySelector(
+          `[data-cy="hall-${direction}-${floor.label}"]`
+        );
+        if (button) {
+          button.classList.toggle(
+            "lit",
+            state.hall_calls[direction].includes(floor.number)
+          );
+        }
+      });
+    });
+  }
+
+  async function poll() {
+    try {
+      const response = await fetch("/api/state");
+      render(await response.json());
+    } catch (error) {
+      console.error("Failed to fetch elevator state", error);
+    } finally {
+      setTimeout(poll, POLL_MS);
+    }
+  }
+
+  document
+    .getElementById("btn-open")
+    .addEventListener("click", () => post("/api/door/open"));
+  document
+    .getElementById("btn-close")
+    .addEventListener("click", () => post("/api/door/close"));
+  document
+    .getElementById("btn-stop")
+    .addEventListener("click", () => post("/api/emergency-stop"));
+  document
+    .getElementById("btn-reset")
+    .addEventListener("click", () => post("/api/emergency-reset"));
+
+  poll();
+})();

@@ -1,0 +1,17 @@
+{
+  "name": "elevator-controls",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock elevator with Python controls and JavaScript visualization",
+  "scripts": {
+    "start": "python3 -m elevator.server",
+    "start:e2e": "python3 -m elevator.server --port 8000 --tick 0.3 --door-ticks 5",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "test:e2e": "start-server-and-test start:e2e http://127.0.0.1:8000/api/state cy:run"
+  },
+  "devDependencies": {
+    "cypress": "^16.5.0",
+    "start-server-and-test": "^3.0.13"
+  }
+}

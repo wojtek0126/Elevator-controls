@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock Elevator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Mock Elevator</h1>
+  <main class="layout">
+    <section class="building" aria-label="Elevator shaft">
+      <div class="floors" id="floors" data-cy="floors"></div>
+      <div class="shaft" id="shaft" data-cy="shaft">
+        <div class="car" id="car" data-cy="car">
+          <div class="door door-left"></div>
+          <div class="door door-right"></div>
+          <span class="car-label" id="car-label"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Car control panel" data-cy="panel">
+      <div class="display" data-cy="display">
+        <span class="display-direction" id="display-direction" data-cy="display-direction"></span>
+        <span class="display-floor" id="display-floor" data-cy="display-floor">-</span>
+      </div>
+      <div class="status" data-cy="status">
+        Door: <strong id="door-status" data-cy="door-status">-</strong>
+      </div>
+      <div class="car-buttons" id="car-buttons" data-cy="car-buttons"></div>
+      <div class="door-buttons">
+        <button type="button" id="btn-open" data-cy="door-open" title="Open door">&#9664;|&#9654;</button>
+        <button type="button" id="btn-close" data-cy="door-close" title="Close door">&#9654;|&#9664;</button>
+      </div>
+      <div class="emergency-buttons">
+        <button type="button" id="btn-stop" class="stop" data-cy="emergency-stop">STOP</button>
+        <button type="button" id="btn-reset" data-cy="emergency-reset">Reset</button>
+      </div>
+      <div class="emergency-banner" id="emergency-banner" data-cy="emergency-banner" hidden>
+        EMERGENCY STOP
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
