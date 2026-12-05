@@ -50,8 +50,8 @@ simulation and its tick and door settings instead, open
 `http://127.0.0.1:8000/?backend=python`. The Python HTTP API remains available
 regardless of which page mode is selected.
 
-GitHub Pages deploys the `web` directory using `.github/workflows/pages.yml`;
-it does not run the Python API.
+GitHub Pages deploys a copy of `web` with content-versioned asset URLs using
+`.github/workflows/pages.yml`; it does not run the Python API.
 
 ### HTTP API
 
