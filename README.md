@@ -30,8 +30,8 @@ collective* (SCAN, "elevator algorithm") strategy:
    the door-open button (or pressing the current floor) extends it and the
    door-close button closes them immediately.
 5. Emergency stop halts the car, cancels all calls and ignores new ones.
-   Refresh the page to restart the browser simulation. In Python backend
-   mode, use the `/api/emergency-reset` endpoint to resume.
+   The button changes to **RESUME**; press it to accept new calls again.
+   Cancelled calls must be entered again.
 
 The simulation is discrete: each tick the car travels one floor, opens its
 doors, counts down the dwell time, or closes the doors.

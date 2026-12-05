@@ -16,9 +16,14 @@
   const displayDirectionEl = document.getElementById("display-direction");
   const doorStatusEl = document.getElementById("door-status");
   const emergencyBannerEl = document.getElementById("emergency-banner");
+  const emergencyButtonEl = document.getElementById("btn-stop");
+  const emergencyErrorEl = document.getElementById("emergency-error");
 
   let built = false;
   let minFloor = 0;
+  let emergency = false;
+  let emergencyActionPending = false;
+  let emergencyActionVersion = 0;
 
   async function post(path, body) {
     if (elevator) {
@@ -28,6 +33,7 @@
         "/api/door/open": () => elevator.openDoor(),
         "/api/door/close": () => elevator.closeDoor(),
         "/api/emergency-stop": () => elevator.emergencyStop(),
+        "/api/emergency-reset": () => elevator.resetEmergency(),
       };
       const accepted = actions[path]();
       render({ ...elevator.state(), tick_seconds: tickSeconds });
@@ -39,6 +45,9 @@
       body: JSON.stringify(body || {}),
     });
     const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed: ${response.status}`);
+    }
     if (data.state) {
       render(data.state);
     }
@@ -134,6 +143,9 @@
     displayDirectionEl.dataset.direction = state.direction;
     doorStatusEl.textContent = state.door;
     emergencyBannerEl.hidden = !state.emergency;
+    emergency = state.emergency;
+    emergencyButtonEl.textContent = emergency ? "RESUME" : "STOP";
+    emergencyButtonEl.disabled = emergencyActionPending;
 
     carButtonsEl.querySelectorAll("button").forEach((button) => {
       const floor = Number(button.dataset.floor);
@@ -155,9 +167,13 @@
   }
 
   async function poll() {
+    const version = emergencyActionVersion;
     try {
       const response = await fetch("/api/state");
-      render(await response.json());
+      const state = await response.json();
+      if (version === emergencyActionVersion && !emergencyActionPending) {
+        render(state);
+      }
     } catch (error) {
       console.error("Failed to fetch elevator state", error);
     } finally {
@@ -171,9 +187,22 @@
   document
     .getElementById("btn-close")
     .addEventListener("click", () => post("/api/door/close"));
-  document
-    .getElementById("btn-stop")
-    .addEventListener("click", () => post("/api/emergency-stop"));
+  emergencyButtonEl.addEventListener("click", async () => {
+    emergencyActionPending = true;
+    emergencyActionVersion += 1;
+    emergencyButtonEl.disabled = true;
+    emergencyErrorEl.hidden = true;
+    try {
+      await post(emergency ? "/api/emergency-reset" : "/api/emergency-stop");
+    } catch (error) {
+      console.error("Failed to change emergency state", error);
+      emergencyErrorEl.textContent = "Could not change emergency state. Please try again.";
+      emergencyErrorEl.hidden = false;
+    } finally {
+      emergencyActionPending = false;
+      emergencyButtonEl.disabled = false;
+    }
+  });
   if (elevator) {
     render({ ...elevator.state(), tick_seconds: tickSeconds });
     setInterval(() => {

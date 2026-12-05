@@ -34,8 +34,9 @@
         <button type="button" id="btn-close" data-cy="door-close" title="Close door">&#9654;|&#9664;</button>
       </div>
       <div class="emergency-buttons">
-        <button type="button" id="btn-stop" class="stop" data-cy="emergency-stop">STOP</button>
+        <button type="button" id="btn-stop" class="stop" data-cy="emergency-stop" disabled>STOP</button>
       </div>
+      <div id="emergency-error" role="alert" hidden></div>
       <div class="emergency-banner" id="emergency-banner" data-cy="emergency-banner" hidden>
         EMERGENCY STOP
       </div>
