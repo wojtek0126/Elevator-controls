@@ -20,6 +20,7 @@
   }
   suffixIds(secondShaft);
   suffixIds(secondPanel);
+  secondShaft.querySelector(".car-id").textContent = "B";
   secondPanel.querySelector("h2").textContent = "Elevator B";
   secondPanel.setAttribute("aria-label", "Elevator B control panel");
   firstPanel.setAttribute("aria-label", "Elevator A control panel");
