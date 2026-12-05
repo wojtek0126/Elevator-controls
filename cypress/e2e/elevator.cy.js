@@ -78,6 +78,7 @@ describe("Mock elevator", () => {
   });
 
   it("skips hall calls in the opposite direction until it reverses", () => {
+    cy.get('[data-cy="emergency-stop-2"]').click().should("have.text", "RELEASE STOP");
     cy.get('[data-cy="door-open"]').click();
     cy.get('[data-cy="car-button-7"]').click();
     cy.get('[data-cy="hall-down-4"]').click();
