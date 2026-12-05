@@ -1,0 +1,204 @@
+:root {
+  --floor-height: 48px;
+  --shaft-width: 72px;
+  --travel-time: 1s;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f0f2f5;
+  color: #222;
+  margin: 0;
+  padding: 1rem 2rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+}
+
+.layout {
+  display: flex;
+  gap: 3rem;
+  align-items: flex-start;
+}
+
+/* Building / shaft ------------------------------------------------------ */
+.building {
+  display: flex;
+  border: 2px solid #555;
+  background: #fff;
+}
+
+.floors {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.floor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--floor-height);
+  padding: 0 0.75rem;
+  border-top: 1px solid #ccc;
+  width: 150px;
+}
+
+.floor.basement {
+  background: #e4e4e4;
+}
+
+.floor-label {
+  width: 2rem;
+  font-weight: bold;
+}
+
+.hall-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.hall-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #888;
+  background: #fafafa;
+  cursor: pointer;
+}
+
+.hall-button.placeholder {
+  visibility: hidden;
+}
+
+.shaft {
+  position: relative;
+  width: var(--shaft-width);
+  background: #3a3a3a;
+}
+
+.car {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: calc(var(--floor-height) - 4px);
+  margin-bottom: 2px;
+  background: #ffe8a3;
+  border: 2px solid #b48a00;
+  overflow: hidden;
+  transition: bottom var(--travel-time) linear;
+}
+
+.car-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  z-index: 2;
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #9aa4ad;
+  border: 1px solid #6b7680;
+  z-index: 1;
+  transition: transform 0.4s ease;
+}
+
+.door-left {
+  left: 0;
+}
+
+.door-right {
+  right: 0;
+}
+
+.car.door-open .door-left {
+  transform: translateX(-100%);
+}
+
+.car.door-open .door-right {
+  transform: translateX(100%);
+}
+
+/* Control panel --------------------------------------------------------- */
+.panel {
+  background: #444;
+  color: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  width: 220px;
+}
+
+.display {
+  background: #000;
+  color: #ff6a00;
+  font-family: monospace;
+  font-size: 2rem;
+  text-align: center;
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.display-direction {
+  margin-right: 0.5rem;
+}
+
+.status {
+  margin-bottom: 0.75rem;
+}
+
+.car-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel button {
+  height: 44px;
+  border-radius: 22px;
+  border: 2px solid #999;
+  background: #ddd;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.lit {
+  box-shadow: 0 0 8px 2px #ffb000;
+  border-color: #ffb000 !important;
+  background: #fff3c4 !important;
+}
+
+.door-buttons,
+.emergency-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.panel button.stop {
+  background: #d22;
+  color: #fff;
+  border-color: #900;
+}
+
+.emergency-banner {
+  background: #d22;
+  text-align: center;
+  font-weight: bold;
+  padding: 0.25rem;
+  border-radius: 4px;
+}
