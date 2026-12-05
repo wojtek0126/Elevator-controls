@@ -1,0 +1,22 @@
+describe("Browser simulation", () => {
+  beforeEach(() => {
+    cy.clock();
+    cy.visit("/");
+  });
+
+  it("runs controls without the Python API and starts fresh on reload", () => {
+    cy.intercept("/api/**", () => {
+      throw new Error("Browser simulation must not call the Python API");
+    });
+    cy.get('[data-cy="car-button-3"]').click().should("have.class", "lit");
+    cy.tick(3000);
+    cy.get('[data-cy="display-floor"]').should("have.text", "3");
+    cy.get('[data-cy="door-status"]').should("have.text", "open");
+    cy.get('[data-cy="emergency-stop"]').click();
+    cy.get('[data-cy="emergency-banner"]').should("be.visible");
+    cy.get('[data-cy="car-button-5"]').click().should("not.have.class", "lit");
+    cy.reload();
+    cy.get('[data-cy="display-floor"]').should("have.text", "1");
+    cy.get('[data-cy="emergency-banner"]').should("not.be.visible");
+  });
+});

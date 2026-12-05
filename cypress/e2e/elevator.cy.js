@@ -15,7 +15,7 @@ const waitForDoorOpenAt = (label) => {
 describe("Mock elevator", () => {
   beforeEach(() => {
     cy.request("POST", "/api/reset");
-    cy.visit("/");
+    cy.visit("/?backend=python");
     cy.get('[data-cy="display-floor"]').should("have.text", "1");
   });
 

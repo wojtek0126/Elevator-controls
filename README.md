@@ -1,9 +1,10 @@
 # Elevator-controls
 Elevator controls with engine in Python
 
-Mock elevator with the control engine written in Python and a JavaScript
-visualization in the browser. Pressing buttons on the control panel moves
-the car in the shaft.
+Mock elevator with a browser-based simulation and a Python control engine.
+Pressing buttons on the control panel moves the car in the shaft.
+The [GitHub Pages demo](https://wojtek0126.github.io/Elevator-controls/)
+runs independently in each browser tab; refreshing resets its state.
 
 ## Building
 
@@ -16,7 +17,7 @@ the car in the shaft.
 
 ## Control principles
 
-The controller (`elevator/controller.py`) uses the standard *directional
+Both controllers (`elevator/controller.py` and `web/controller.js`) use the standard *directional
 collective* (SCAN, "elevator algorithm") strategy:
 
 1. The car keeps travelling in its current direction while there are calls
@@ -43,6 +44,14 @@ python -m elevator.server            # http://127.0.0.1:8000
 python -m elevator.server --tick 0.5 --door-ticks 4 --port 8080
 ```
 
+The default page runs the browser simulation. To use the Python server's shared
+simulation and its tick and door settings instead, open
+`http://127.0.0.1:8000/?backend=python`. The Python HTTP API remains available
+regardless of which page mode is selected.
+
+GitHub Pages deploys the `web` directory using `.github/workflows/pages.yml`;
+it does not run the Python API.
+
 ### HTTP API
 
 | Method | Path                   | Body / notes                      |
@@ -66,6 +75,7 @@ Unit / API tests (pytest):
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
+node --test tests/browser-controller.test.cjs
 ```
 
 End-to-end tests (Cypress):

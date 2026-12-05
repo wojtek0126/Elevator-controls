@@ -3,6 +3,9 @@
 
   const POLL_MS = 150;
   const ARROWS = { up: "\u25B2", down: "\u25BC", idle: "" };
+  const usePython = new URLSearchParams(location.search).get("backend") === "python";
+  const elevator = usePython ? null : new Elevator();
+  const tickSeconds = 1;
 
   const floorsEl = document.getElementById("floors");
   const shaftEl = document.getElementById("shaft");
@@ -18,6 +21,19 @@
   let minFloor = 0;
 
   async function post(path, body) {
+    if (elevator) {
+      const actions = {
+        "/api/car-call": () => elevator.carCall(body.floor),
+        "/api/hall-call": () => elevator.hallCall(body.floor, body.direction),
+        "/api/door/open": () => elevator.openDoor(),
+        "/api/door/close": () => elevator.closeDoor(),
+        "/api/emergency-stop": () => elevator.emergencyStop(),
+        "/api/emergency-reset": () => elevator.resetEmergency(),
+      };
+      const accepted = actions[path]();
+      render({ ...elevator.state(), tick_seconds: tickSeconds });
+      return { accepted };
+    }
     const response = await fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -163,5 +179,13 @@
     .getElementById("btn-reset")
     .addEventListener("click", () => post("/api/emergency-reset"));
 
-  poll();
+  if (elevator) {
+    render({ ...elevator.state(), tick_seconds: tickSeconds });
+    setInterval(() => {
+      elevator.tick();
+      render({ ...elevator.state(), tick_seconds: tickSeconds });
+    }, tickSeconds * 1000);
+  } else {
+    poll();
+  }
 })();
