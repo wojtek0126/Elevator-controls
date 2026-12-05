@@ -10,7 +10,7 @@ def build(source: Path, destination: Path) -> None:
     shutil.copytree(source, destination)
     index = destination / "index.html"
     html = index.read_text(encoding="utf-8")
-    for asset in ("style.css", "controller.js", "app.js"):
+    for asset in ("favicon.svg", "style.css", "controller.js", "app.js"):
         digest = hashlib.sha256((destination / asset).read_bytes()).hexdigest()[:16]
         original = f'"{asset}"'
         if html.count(original) != 1:
